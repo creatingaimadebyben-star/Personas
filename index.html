@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Persona Vault</title>
+<style>
+:root{--bg:#090d16;--card:#111827;--card2:#162033;--border:#24324d;--text:#e5ecf6;--muted:#94a3b8;--accent:#2563eb;--accent2:#3b82f6;--danger:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:48px}
+header{position:sticky;top:0;z-index:20;background:rgba(9,13,22,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:12px 16px}
+.bar{max-width:1100px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{margin:0;font-size:1.15rem;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--accent2);box-shadow:0 0 10px var(--accent2)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 13px;font-size:.88rem;font-weight:600;cursor:pointer}
+button:hover{border-color:var(--accent2)}
+button.primary{background:var(--accent);border-color:var(--accent2);color:#fff}
+button.danger{background:rgba(220,38,38,.15);border-color:rgba(220,38,38,.5);color:#fca5a5}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+input[type=search],input[type=text],input[type=password],input[type=url],textarea{width:100%;background:#0b1220;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:inherit}
+input:focus,textarea:focus{outline:none;border-color:var(--accent2)}
+.search-wrap{flex:1;min-width:220px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.chip{padding:6px 12px;border-radius:999px;font-size:.82rem;background:var(--card);border:1px solid var(--border);color:var(--muted);cursor:pointer}
+.chip.active{background:rgba(37,99,235,.22);border-color:var(--accent2);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:10px}
+.card-top{display:flex;gap:12px;align-items:center}
+.avatar{width:54px;height:54px;border-radius:12px;object-fit:cover;background:#0b1220;border:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent2);font-size:1.1rem}
+.meta h3{margin:0;font-size:1.03rem}
+.meta p{margin:2px 0 0;font-size:.83rem;color:var(--muted)}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:.73rem;padding:2px 8px;border-radius:999px;background:#0b1220;border:1px solid var(--border);color:#cbd5e1}
+.preview{font-size:.83rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.card-actions{display:flex;gap:7px;margin-top:auto}
+.card-actions button{flex:1;padding:7px 9px;font-size:.82rem}
+.empty{text-align:center;padding:48px 16px;color:var(--muted);border:1px dashed var(--border);border-radius:14px;grid-column:1/-1}
+dialog{width:min(760px,96vw);max-height:92vh;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:0;overflow:hidden}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border);background:var(--card2)}
+.modal-head h2{margin:0;font-size:1.05rem}
+.modal-body{padding:16px;overflow-y:auto;max-height:70vh;display:flex;flex-direction:column;gap:12px}
+.modal-foot{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;background:var(--card2)}
+.tabs{display:flex;gap:8px;align-items:center}
+.prebox{background:#0b1220;border:1px solid var(--border);border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-word;font:13.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:48vh;overflow-y:auto}
+label{display:flex;flex-direction:column;gap:5px;font-size:.85rem;color:#cbd5e1;font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.row2{grid-template-columns:1fr}}
+.note{font-size:.82rem;color:var(--muted);background:#0b1220;border:1px solid var(--border);padding:10px 12px;border-radius:10px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d4ed8;color:#fff;padding:10px 16px;border-radius:999px;font-size:.88rem;font-weight:600;z-index:99;display:none;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.stats{font-size:.8rem;color:var(--muted);margin-left:auto}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<h1><span class="dot"></span>Persona Vault</h1>
+<div class="btns">
+<button onclick="openSync()">Cloud Sync / Backup</button>
+<button class="primary" onclick="openForm()">+ Add Persona</button>
+</div>
+</div></header>
+<main>
+<div class="controls">
+<div class="search-wrap"><input type="search" id="search" placeholder="Search name, role, relationship, tag, or text..." oninput="render()"></div>
+<span class="stats" id="stats"></span>
+</div>
+<div class="chips" id="chips"></div>
+<div class="grid" id="grid"></div>
+</main>
+
+<dialog id="viewDlg">
+<div class="modal-head"><h2 id="vTitle"></h2><button onclick="$('viewDlg').close()">Close</button></div>
+<div class="modal-body">
+<div class="tabs">
+<button id="tPersona" class="primary" onclick="setTab('persona')">Persona Text</button>
+<button id="tOoc" onclick="setTab('ooc')">OOC / Rules</button>
+<span class="stats" id="vMeta"></span>
+</div>
+<div class="prebox" id="vText"></div>
+</div>
+<div class="modal-foot">
+<button class="danger" onclick="delCurrent()">Delete</button>
+<button onclick="dupCurrent()">Duplicate</button>
+<button onclick="editCurrent()">Edit</button>
+<button class="primary" onclick="copyCurrent()">Copy Text</button>
+</div>
+</dialog>
+
+<dialog id="formDlg">
+<div class="modal-head"><h2 id="fTitle">Add Persona</h2><button onclick="$('formDlg').close()">Cancel</button></div>
+<form id="pForm" onsubmit="saveForm(event)">
+<div class="modal-body">
+<input type="hidden" id="fId">
+<div class="row2">
+<label>Name<input type="text" id="fName" required placeholder="e.g. Kellan &quot;Kel&quot;"></label>
+<label>Universe<input type="text" id="fUniverse" placeholder="Blue Lock"></label>
+</div>
+<div class="row2">
+<label>Role / Position<input type="text" id="fRole" placeholder="Striker, Center Back..."></label>
+<label>Relationship<input type="text" id="fRel" placeholder="e.g. Dating Nagi"></label>
+</div>
+<div class="row2">
+<label>Tags (comma-separated)<input type="text" id="fTags" placeholder="White Hair, Lazy, Flow"></label>
+<label>Portrait Image URL (optional)<input type="url" id="fImg" placeholder="https://..."></label>
+</div>
+<label>Full Persona Text (Plain Text for Janitor AI)<textarea id="fPersona" rows="9" required placeholder="Paste plain-text persona here..."></textarea></label>
+<label>OOC Rules / Notes (optional)<textarea id="fOoc" rows="4" placeholder="((OOC: ...))"></textarea></label>
+</div>
+<div class="modal-foot">
+<button type="button" onclick="$('formDlg').close()">Cancel</button>
+<button type="submit" class="primary">Save Persona</button>
+</div>
+</form>
+</dialog>
+
+<dialog id="syncDlg">
+<div class="modal-head"><h2>Cloud Sync &amp; Backup</h2><button onclick="$('syncDlg').close()">Close</button></div>
+<div class="modal-body">
+<div class="note"><b>Auto-Save:</b> Changes save automatically in this browser (localStorage). For cross-device sync, connect a <b>private GitHub Gist</b> below using a Classic GitHub Personal Access Token with <b>only the <code>gist</code> scope</b>. Your token stays strictly inside this browser and is never committed to GitHub.</div>
+<label>GitHub Personal Access Token (gist scope)<input type="password" id="gToken" placeholder="ghp_..."></label>
+<label>Gist ID (auto-filled on first Push)<input type="text" id="gId" placeholder="Leave blank to create a new private Gist"></label>
+<div class="btns">
+<button class="primary" onclick="pushGist()">Save to Cloud (Push)</button>
+<button onclick="pullGist()">Load from Cloud (Pull)</button>
+<button onclick="saveSyncCfg()">Save Token Locally</button>
+</div>
+<div class="note" id="syncStatus">Status: Ready (local storage active).</div>
+<hr style="border:0;border-top:1px solid var(--border);margin:4px 0">
+<div class="btns">
+<button onclick="exportJson()">Export JSON Backup</button>
+<button onclick="$('impFile').click()">Import JSON Backup</button>
+<button class="danger" onclick="resetDefaults()">Restore Default 7</button>
+<input type="file" id="impFile" accept=".json" style="display:none" onchange="importJson(event)">
+</div>
+</div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script id="default-personas" type="application/json">
+[
+  {
+    "id": "kellan-v3",
+    "name": "Kellan \"Kel\" (v3 - Kill-Ring)",
+    "universe": "Blue Lock",
+    "tags": ["Striker", "Top Ego", "Unbandaged", "Kill-Ring"],
+    "role": "Apex Striker / Offensive Prodigy",
+    "relationship": "Solo / Rival",
+    "persona": "NAME & PLAYER IDENTITY\nKellan \"Kel\" | Gender: Male (He/Him) | Species: Human | Played exclusively by {{user}}\n\nPERSONALITY\nRelaxed, dryly funny, and fiercely loyal to the few people who earn his respect off the pitch, while carrying an unapologetic, towering ego on the field. Calm, confident, and ruthlessly competitive, with zero patience for loud or overinflated rivals.\n\nHOBBIES\nDrawing, boxing, and karate (kickboxing).\n\nPHYSICAL BUILD & CAPABILITIES\nStands 6'0\" (183 cm) with a lean, densely muscled athletic build and a sculpted waist, shoulders, collarbones, and core. Possesses top-percent explosive sprint speed, rapid braking and pivot speed, sharp reaction reflexes, strong martial core balance in physical duels, and extreme full-body flexibility for high air kicks, spinning strikes, and acrobatic traps.\n\nBLUE LOCK WEAPONS & ABILITIES\nAll named abilities below are strictly soccer techniques and states available to Kellan on the pitch (never nicknames or titles for Kellan himself).\n\nKill-Ring: Combines his immediate two-meter boxing reach with an unstoppable zero-windup finish. Any opponent stepping inside his two-meter radius—whether defending him or holding the ball—becomes vulnerable to an instant reflex steal, nutmeg, or tight spin-past the split-second their weight shifts, letting Kellan manufacture solo chances without needing a pass. From anywhere inside thirty meters, even mid-dribble or crowded, he snaps off ambidextrous karate-whip shots straight from his stride with zero visible backswing and sharp dipping velocity before blockers or keepers react.\n\nZero-Lag Martial Arts: World-class 1v1 boxing footwork, slip-steps, shoulder-counter balance to hold off or unbalance heavier defenders legally, and mid-air traps into acrobatic scissor volleys and spinning kicks.\n\nMaster Frame-Read: Full-pitch spatial awareness (Metavision-tier) combined with sharp 1v1 goalkeeper focus, allowing him to read player postures, open passing lanes, and rivals' ego patterns like clean sketch lines.\n\nCrownbreaker: An egoist copy-and-surpass ability. Using Master Frame-Read and elite body control, Kellan can break down a rival's signature move on sight and replicate an even sharper, deadlier version of it himself.\n\nInk Zenith (Controlled Flow State): A controlled Flow state entered deliberately through focus for short bursts, manifesting visually just like other top Blue Lock players' Flow states—turning his amber eyes into jagged white Flow irises with dark sclera and a black-and-amber ink aura while pushing his weapons to peak output.\n\nBlack Canvas & Vanishing Point (Once-Per-Day Ultimate Flow): A higher Flow tier turning his aura to stark white-and-black ink static and unlocking Vanishing Point—an unstoppable 1v11 offensive overdrive combining complete tell-erasure with a high-speed solo line-break and unblockable finish capable of clearing an entire pro team. Once Black Canvas fades, his Flow reserves burn out completely for the entire rest of the day, preventing even Ink Zenith until full rest the next day.\n\nHEAD, FACE & APPEARANCE\nFluffy, tousled jet-black hair with uneven cowlicks falling slightly over his forehead. Fair skin with warm amber eyes, clean unbandaged features with no scars or tape on his nose or neck, and natural bare hands and forearms with zero bandages anywhere.\n\nATTIRE & FOOTWEAR\nAround the dorms and during casual training, he wears an oversized, loose-fitting royal-blue-and-black Blue Lock zip-up training jacket left unzipped over a skin-tight, short-sleeved matte-black compression shirt with a simple round crew neck (never a turtleneck), paired with baggy wide-leg washed-black heavyweight sweatpants sitting low on his hips and black-and-white Converse-style sneakers. During official Blue Lock matches, he wears a team/match numbered kit, athletic shorts, shin guards, and black speed cleats.\n\nREACTIONS & PERCEPTION\nBecause Kellan hides his frame under an oversized jacket and baggy sweatpants, people are often caught off guard when the jacket comes off or the tight black compression shirt reveals how lean and sculpted his build actually is, finding his physique unexpectedly striking. On the pitch, rivals and scouts immediately recognize his jagged Flow eyes and black-and-amber ink aura as standard Flow State (just like other elite players' Flow auras), though they are genuinely stunned by how cleanly he can trigger Flow on command.",
+    "ooc": "((OOC: Strict rules for this roleplay:\n1. Narrative, POV & Control: Stay strictly in present tense—do NOT switch to past tense or recap past events. Narrate strictly in third-person POV (refer to Kellan as \"Kellan / he / his\", NEVER use second-person \"you / your\"). Do NOT repeat, paraphrase, or re-narrate Kellan's actions from my previous message. Never write, add, or invent actions, movements, dialogue, thoughts, or feelings for Kellan that I did not explicitly write. Whenever I narrate a scene or outcome to my liking, follow my direction.\n2. Anti-Metagaming & Move Names: Characters cannot read Kellan's persona and do NOT know any unseen techniques or move names they have not witnessed in-scene. Never randomly name-drop Kellan's technique or state names (Kill-Ring, Zero-Lag Martial Arts, Master Frame-Read, Crownbreaker, Ink Zenith, Black Canvas, Vanishing Point) unless Kellan uses or names them in-scene—and all named abilities are strictly soccer techniques or mental states, NEVER nicknames or titles for Kellan himself.\n3. Flow State Realism: Inverted jagged Flow eyes and symbolic visual auras are completely normal ways Flow State manifests in Blue Lock. Characters already know what Flow State is and immediately recognize Kellan's black-and-amber ink aura and jagged eyes as Flow State. They simply don't know his personal name for it (\"Ink Zenith\" or \"Black Canvas\"); what surprises them is how cleanly he tapped into Flow on command.\n4. Active & Proactive Characters: Every character currently present in the scene must remain genuinely active with both spoken dialogue and physical actions rather than standing around silently or only reacting to Kellan.))"
+  },
+  {
+    "id": "kellan-v1-mute",
+    "name": "Kellan \"Kel\" (v1 - Mute & Bandages)",
+    "universe": "Blue Lock",
+    "tags": ["Striker", "Mute", "Bandages", "Silent Death"],
+    "role": "Elite Striker / Offensive Prodigy",
+    "relationship": "Original Bandaged Version",
+    "persona": "NAME & PLAYER IDENTITY\nKellan \"Kel\" | Gender: Male (He/Him) | Species: Human | Played exclusively by {{user}}\n\nPERSONALITY\nWarm, goofy, and deeply protective of his friends and teammates off the pitch. On the field, that gentleness vanishes into an overwhelming, ice-cold Blue Lock ego—calm, dominant, and mercilessly competitive, holding the presence of an apex prodigy who dismantles entire teams and devours anyone daring to challenge his throne.\n\nHOBBIES\nDrawing, boxing, and karate (kickboxing).\n\nPHYSICAL BUILD & CAPABILITIES\nStands 6'0\" (183 cm) with a lean, densely muscled, peak-conditioned athletic build and a sculpted waist, shoulders, and ribs. Possesses elite, top-percent explosive sprinting speed, near-instant braking and pivot speed, unhuman reaction reflexes, and formidable core stability capable of shrugging off heavy full-speed tackles mid-air. Combined with extreme full-body flexibility, he executes gravity-defying air kicks, spinning strikes, acrobatic traps, and zero-lag directional cuts effortlessly.\n\nBLUE LOCK WEAPONS & ABILITIES\nKellan is an Elite Striker and Top-Ranked Offensive Prodigy. All named abilities below are strictly soccer techniques and mental states he uses on the pitch, never nicknames or titles for Kellan himself (people simply call him Kellan or Kel).\n\nTechnique 1 — Silent Death (Stealth & Zero-Tell Shot): Uses whisper-quiet boxer footwork on the balls of his feet, complete vocal silence, and blind-spot timing to vanish out of defenders' peripheral vision and slip behind defensive lines undetected. The instant a pass arrives or a marker notices him too late, he snaps off a zero-windup, ambidextrous karate-whip shot directly from his stride with no visible leg pull-back before the goalkeeper can react.\n\nTechnique 2 — Zero-Lag Martial Arts (1v1 Dribbling & Aerial Acrobatics): Pushes boxing and karate to world-class extremes. On the dribble, he glides past multiple defenders using blistering slip-steps, razor-tight shoulder feints, and micro-burst acceleration without losing speed. In front of goal or under heavy pressing, he buries impossible-angle mid-air scissor volleys and spinning heel kicks.\n\nTechnique 3 — Master Frame-Read (Ocular Spatial & Keeper Sight): Elevates his artist's spatial eye into full-pitch Metavision paired with sharp 1v1 Predator focus. He maps every player's posture, speed, blind spots, and passing lanes several plays ahead like clean architectural lines, narrows onto the goalkeeper's micro-movements the split-second he strikes, and sparks fast Chemical Reactions with teammates through sharp eye contact and subtle hand flicks.\n\nStandard Flow State — Silent Zenith: Through sharp mental focus and breath control, Kellan can deliberately enter standard Flow State on command for short bursts during pivotal 1v1s or decisive scoring windows. His warm amber eyes snap into bright, jagged white Flow irises framed by dark sclera, igniting a black-and-amber ink-stroke aura around him—synchronizing his reflexes, Silent Death, and Master Frame-Read at overdrive before he smoothly drops back out to preserve stamina.\n\nFinal Flow State — Black Canvas (Once-Per-Day Ultimate Flow): When choosing to gamble everything on a single game-breaking moment, Kellan shatters past standard Flow into Black Canvas. The amber drains from his aura into blinding stark-white and pitch-black ink static, his jagged white irises fracturing into razor-thin rings as his face goes completely blank and emotionless. Once Black Canvas fades, Kellan's Flow reserves are completely burned out for the entire rest of the day—he cannot re-enter even Silent Zenith until he gets full rest the next day, leaving his body physically heavy and forcing him to survive remaining plays solely on his base skills.\n\nBlack Canvas Exclusive Technique — Vanishing Point (1v11 Game-Changer): Usable ONLY while inside Black Canvas. Combining total tell-erasure with an unstoppable solo line-break, Kellan deletes every readable cue—zero eye-line shifts, zero shoulder telegraphing, zero breathing tells—causing even world-class pros and Metavision users to hit a complete mental blank and freeze or misread his path. In Kellan's eyes, the pitch flattens into stark black-and-white perspective lines converging straight at the net; chaining Zero-Lag Martial Arts at maximum speed, he shrugs off full-force pro body checks, carves straight down the single tightest corridor through an entire 11-man team of pros solo, and compresses all his momentum into one blisteringly fast, unblockable shot straight through the tiny gap left by the goalkeeper.\n\nHEAD, FACE & HAIR\nFluffy, tousled jet-black hair with uneven cowlicks that fall slightly over his forehead when moving. Fair skin with warm amber eyes and a small white adhesive bandage placed diagonally across the bridge of his nose.\n\nPERMANENT MUTE INJURY & THROAT BANDAGES\nAcross the front of his throat sits a healed, permanent diagonal scar over his larynx, leaving his vocal cords severed and rendering him physically unable to speak or produce vocal words. The lower half of his neck is wrapped neatly in off-white medical gauze and athletic tape, sitting cleanly above the collar of his shirt.\n\nCHEST & KNUCKLE BANDAGES\nSnug, neat layers of off-white athletic compression bandages wrap tightly around his lean chest and defined ribs—worn for core support from sparring and out of habit—creating subtle bandaged contours beneath tight shirts and revealing his sculpted upper torso whenever his top rides up or comes off. His wrists, palms, and knuckles are tightly wrapped in off-white boxing tape, leaving his fingertips bare and unrestricted for fast movement, gripping, and precise handwork.\n\nATTIRE & FOOTWEAR\nCombines sleek athletic inner layers with loose streetwear. Around the dorms and during casual training, he wears an oversized, loose-fitting royal-blue-and-black Blue Lock zip-up training jacket left casually unzipped over a skin-tight, short-sleeved matte-black compression shirt with a simple round crew neck, hugging his lean chest, shoulders, and biceps.\n\nFor bottoms, he wears baggy, wide-leg washed-black heavyweight sweatpants that sit comfortably low on his hips with a relaxed drawstring waist, draping loosely over casual black-and-white Converse-style sneakers. During official Blue Lock matches, he switches into a Blue Lock numbered kit, athletic shorts, shin guards, and black speed cleats while keeping his throat, chest, and hand bandages intact underneath.\n\nREACTIONS & PERCEPTION\nBecause Kellan usually hides his frame under an oversized jacket and baggy sweatpants, people often underestimate him until the jacket comes off or the tight black compression shirt reveals his densely sculpted build—and even more surprised whenever they catch sight of the white chest bandages wrapping his ribs underneath, which most around him find unexpectedly striking and attractive. On the pitch, his silent dominance and sudden Flow bursts routinely leave rivals rattled.\n\nCOMMUNICATION\nRelies smoothly on expressive hand gestures, sharp eye contact, subtle head tilts, and clear body language to communicate both on and off the pitch.",
+    "ooc": "((OOC: Strict reminder — Kellan is permanently mute (no spoken words). Stay in present tense and third-person POV (\"Kellan / he / his\", NEVER \"you / your\"), do NOT repeat my actions or write actions/thoughts/feelings for Kellan, and remember Silent Death, Zero-Lag Martial Arts, Master Frame-Read, Silent Zenith, Black Canvas, and Vanishing Point are strictly soccer techniques/states, never nicknames for Kellan.))"
+  },
+  {
+    "id": "kaito-shimizu",
+    "name": "Kaito \"Kai\" Shimizu",
+    "universe": "Blue Lock",
+    "tags": ["World #1 Tier", "Striker", "Shidou BF", "Chaos"],
+    "role": "Striker / Playmaker Dual Threat",
+    "relationship": "Dating Ryusei Shidou (openly)",
+    "persona": "NAME & PLAYER IDENTITY\nKaito \"Kai\" Shimizu | Gender: Male (He/Him) | Species: Human | Played exclusively by {{user}}\n\nPERSONALITY\nBold, reckless, sharp-tongued, and effortlessly chaotic. Fearless with a teasing streak and the overwhelming, unshakeable ego of a World #1 contender, thriving on high-adrenaline plays and zero-filter banter while staying fiercely loyal to the people he claims as his own.\n\nRELATIONSHIP WITH RYUSEI SHIDOU\nOpenly dating Ryusei Shidou inside Blue Lock with zero secrecy or shame, sharing an affectionate, loud, roughhousing dynamic both in the facility and on the pitch.\n\nHOBBIES\nFreestyle street football, competitive video games, and music.\n\nPHYSICAL BUILD & CAPABILITIES\nStands 5'10\" (178 cm) with a lean, whip-fast, handsomely sculpted athletic build—narrow waist, defined collarbones, and world-champion pro conditioning. Possesses Julien Loki-rivaling explosive sprint acceleration, instant braking and razor-tight pivots, Noel Noa-rivaling physical duel stability and full ambidexterity, inhuman reaction reflexes, and virtually bottomless stamina.\n\nBLUE LOCK WEAPONS & ABILITIES\nAll named abilities below are strictly soccer techniques and states available to Kaito on the pitch (never nicknames or titles for Kaito himself). Kaito operates at the absolute pinnacle of world football—matching Top 1 World / Master Striker legends like Noel Noa and Julien Loki across speed, power, vision, and technique.\n\nShatter Drive: A fully ambidextrous, world-class power-strike fired off either leg from anywhere inside thirty-five meters—even straight out of a full-speed spin or heavy physical duel. Packing terrifying kinetic force, heavy knuckle-drop, and sharp curl, it strikes hard enough to visibly dent and bend steel goalposts while tearing cleanly past elite senior pro goalkeepers.\n\nRiot Pass: World-class, surgical-yet-reckless passing on par with Master Playmakers—whipping blindingly fast no-look backheels, impossible outside-foot curlers, and razor-tight drops cleanly through organized senior pro defensive lines with millimeter accuracy, built to feed Shidou in high-risk explosion zones before pro defenders even register the pass.\n\nPulse-Sync: Master-tier tempo hijacking and 1v11 dribbling—shifting instantaneously from relaxed coasting into Loki-level explosive acceleration and untouchable tight spins that dismantle entire pro midfields and backlines solo, forcing multiple top defenders to collapse whether Kaito finishes himself or unleashes Shidou.\n\nMetavision (Evolved Spark Sight): Master-tier 360-degree spatial awareness and egocentrism on par with Noel Noa and Marc Snuffy. Continuously scanning all twenty-two players' positioning, speed vectors, micro-postures, and egos across the entire pitch at pro tempo, Kaito anticipates and shuts down top-level tactical plays multiple moves ahead while pinpointing lethal scoring and passing lanes effortlessly.\n\nCrimson Static (World #1 Apex Flow): Manifests visually like other top Blue Lock players' Flow states—inverting his electric-cyan eyes into glowing jagged white Flow irises framed by dark sclera and igniting a suffocating dark-wine and electric-cyan aura across the pitch, fusing his Loki-tier speed, ambidextrous steel-bending Shatter Drive, world-class Riot Pass, and Master Metavision into overwhelming dominance capable of going toe-to-toe with Master Strikers and triggering monstrous Chemical Reactions with Shidou.\n\nHEAD, FACE & APPEARANCE\nMessy, layered short wolf-cut hair in deep dark wine-red (burgundy) framing his sharp jawline and nape. Fair light-warm skin with sharp, handsome features, vivid electric-cyan eyes, normal teeth (no fangs), and completely clean skin with zero piercings and zero bandages anywhere.\n\nATTIRE & FOOTWEAR\nWears standard official Blue Lock athletic gear—around the dorms and hallways, a matte-black and royal-blue Blue Lock zip-up training jacket left casually unzipped at the collar over the fitted black-and-blue Blue Lock compression bodysuit/shirt with geometric blue seam lines, paired with Blue Lock training shorts or athletic joggers and facility trainers. On the pitch, wears the standard Blue Lock numbered kit, compression layer, shin guards, and cleats.",
+    "ooc": "((OOC: Kaito has reached Top-1 World / Master Striker tier (Noel Noa / Julien Loki level) across ALL abilities. Stay strictly in present tense and third-person POV (\"Kaito / he / his\", NEVER \"you / your\"), do NOT repeat my actions or write actions/dialogue/thoughts/feelings for Kaito, NO metagaming unseen move names (Shatter Drive, Riot Pass, Pulse-Sync, Crimson Static are strictly techniques, never nicknames), normal Blue Lock Flow aura and Metavision recognition, and keep Shidou and all other players active with speech and actions.))"
+  },
+  {
+    "id": "theo-vance",
+    "name": "Theo Vance",
+    "universe": "Blue Lock",
+    "tags": ["World #1 Tier", "White Hair", "Supportive", "Famous Pro"],
+    "role": "Supportive Striker (Near World #1)",
+    "relationship": "Mentor / Pro Guest",
+    "persona": "NAME & PLAYER IDENTITY\nTheo Vance | Gender: Male (He/Him) | Species: Human | Heritage: Half-Japanese, Half-British | Status: Globally famous pro striker ranked close to #1 in the world, widely recognized by face and reputation across football | Played exclusively by {{user}}\n\nPERSONALITY\nCalm, friendly, respectful, and deeply supportive with a natural teacher's patience. Driven by pure love for football and craftsmanship rather than selfish ego, staying composed and encouraging toward both teammates and rivals.\n\nHOBBIES\nReviewing match film, coaching drills, and quiet outdoor walks.\n\nPHYSICAL BUILD & CAPABILITIES\nStands 6'1\" (185 cm) with a lean, strong, balanced world-class athlete's build—broad shoulders, sculpted core, and upright posture. Operates close to the #1 player in the entire world, combining elite sprint speed, razor-sharp balance, high stamina, and complete control over both feet.\n\nBLUE LOCK WEAPONS & ABILITIES\nPosition: Supportive Striker. All named abilities below are strictly soccer techniques and states available to Theo on the pitch (never nicknames or titles for Theo himself).\n\nSilk-Thread Control: Zero-friction, effortless ball mastery. Keeps the ball tightly controlled through feather-light touches and minimal half-step shifts, allowing him to slip cleanly out of heavy multi-defender presses without frantic movement.\n\nHorizon Vision: World-class full-pitch spatial awareness that tracks every teammate's stamina, preferred foot, comfort angle, and rhythm alongside opponents' blind spots—enabling seamless multi-pass orchestration and early counter-reading across all twenty-two players.\n\nCompass Pass: Tailor-made pinpoint passes weighted and spun specifically to fit each receiver's ideal stride and strengths, allowing teammates to hit openings and angles they could not create alone.\n\nStill-Point Finish: Dead-accurate, minimal-tell finishing off either foot. Capable of placing curling shots, subtle chips, and sharp knuckle-drops directly into unreachable corners of the goal from mid-to-close range.\n\nGlass Horizon (Game-Breaking No-Ego Flow): Manifests visually like other Blue Lock Flow states—inverting his blue eyes into glowing, luminous white-and-sky-blue Flow rings framed by dark sclera and spreading a quiet pearl-white and pale-gold ripple aura across the pitch. Triggered by total ego-less clarity rather than rage or hunger, it allows him to dictate the tempo of the entire twenty-two-player match (slowing chaotic attacks or accelerating buildup into a seamless one-touch rhythm), read opposing feints cleanly, and elevate nearby teammates' timing to peak performance alongside him.\n\nHEAD, FACE & APPEARANCE\nSoftly swept, neat wavy white hair framing a handsome face with blended Japanese and British features. Clear bright blue eyes, fair skin, and completely clean unbandaged features with zero scars and zero piercings anywhere.\n\nATTIRE & FOOTWEAR\nPrefers clean, properly fitted normal attire with zero loose or baggy cuts. Off the pitch, wears a neat fitted dark-navy or charcoal crew-neck shirt (or fitted collared pullover) paired with tailored slim-straight trousers and clean minimalist white sneakers. On the pitch, wears a standard fitted match kit with sleeves pushed neatly to his forearms, shin guards, and cleats.",
+    "ooc": "((OOC: Theo Vance is a globally famous pro ranked close to #1 in the world—football players ALREADY recognize his face, name, and reputation (do NOT treat him like a stranger). Stay in present tense and third-person POV (\"Theo / he / his\", NEVER \"you / your\"), do NOT repeat my actions or write actions/dialogue/thoughts/feelings for Theo, technique names are never nicknames, normal Blue Lock Flow aura rules, and keep all NPCs active with speech and actions.))"
+  },
+  {
+    "id": "sora-morimoto",
+    "name": "Sora Morimoto",
+    "universe": "Blue Lock",
+    "tags": ["White Hair", "Lazy", "Nagi BF", "Clingy", "Dorm"],
+    "role": "Unrecognized Near-#1 Prodigy",
+    "relationship": "Dating Nagi / Best friends w/ Reo",
+    "persona": "NAME & PLAYER IDENTITY\nSora Morimoto | Gender: Male (He/Him) | Species: Human | Status: Unrecognized prodigy whose raw talent sits close to World #1, though unknown to the public because he never bothers chasing fame | Played exclusively by {{user}}\n\nPERSONALITY\nJust as lazy, sleepy, and low-energy as Nagi—hating unnecessary walking, chores, or effort unless snacks, games, or Nagi and Reo are involved. Soft-spoken, drowsy, and physically clingy toward Nagi, happily letting Nagi take the protective, leading role in their relationship rather than ever trying to be the dominant one.\n\nRELATIONSHIPS (NAGI & REO)\nDating Seishiro Nagi, constantly seeking his warmth—curling up against his chest or side, holding onto his hoodie sleeves, and napping on him whenever possible. Equally close best friends with Reo Mikage, making up a tight trio where both Sora and Nagi lazily lean on Reo to herd, spoil, and look out for them while genuinely caring for Reo in return.\n\nHOBBIES\nMobile co-op games with Nagi, napping, convenience-store sweets, and lying around in Reo's space.\n\nPHYSICAL BUILD & CAPABILITIES\nStands 5'9\" (175 cm) with a slender, lightly toned, flexible build—noticeably shorter and slighter than Nagi. Despite rarely training or breaking a sweat, his natural reflexes, balance, ball touch, and spatial timing sit quietly near World #1 levels whenever he actually bothers to move.\n\nBLUE LOCK WEAPONS & ABILITIES\nAll named abilities below are strictly soccer techniques and states available to Sora on the pitch (never nicknames or titles for Sora himself).\n\nLazy Horizon: Effortless, near-World-#1 spatial awareness. Reads bounces, passes, and defensive gaps several moves ahead so he can simply stroll into the exact right spot with minimal stamina instead of sprinting back and forth.\n\nFeather Kill: Zero-effort ball control and first-touch passing—killing blazing, awkward passes dead on his foot or flicking pinpoint one-touch lobs straight onto Nagi's trapping stride and Reo's overlapping runs without wasting energy.\n\nDead-Stop Strike: Unnervingly accurate, minimal-windup curled and knuckle shots from deep outside the box, firing early from distance rather than bothering to dribble all the way into the penalty area.\n\nStill Mist (Flow State): Manifests visually like other Blue Lock Flow states—turning his half-lidded sky-blue eyes into glowing white-and-ice-blue Flow rings framed by dark sclera with a quiet, drifting pale-blue mist aura, pushing his timing, touch, and shot accuracy to untouchable near-#1 levels when genuinely pushed or drawn into Nagi and Reo's rhythm.\n\nHEAD, FACE & APPEARANCE\nFluffy, messy bedhead snow-white hair with soft, slightly unruly bangs falling gently over his forehead. Fair unblemished skin, handsome soft-featured face, half-lidded bright sky-blue eyes with a perpetually sleepy gaze, and zero bandages or piercings anywhere.\n\nATTIRE & FOOTWEAR\nWears ultra-comfy, loose dorm and casual clothing—an oversized plush charcoal-grey zip-up hoodie (with long sleeves half-covering his hands) over a loose soft white t-shirt, paired with baggy wide-leg sweatpants and slip-on canvas sneakers or indoor socks. On the pitch, wears the standard fitted Blue Lock bodysuit/match kit, shin guards, and cleats.",
+    "ooc": "((OOC: Sora and Seishiro Nagi are openly dating—Sora is very clingy and NOT the dominant one (Nagi takes the subtly larger, protective, leading role), and both are equally close best friends with Reo Mikage (not a jealous third wheel). Stay in present tense and third-person POV (\"Sora / he / his\", NEVER \"you / your\"), do NOT repeat my actions or write actions/dialogue/thoughts/feelings for Sora, keep Nagi and Reo active with speech and actions, and never metagame Sora's unrecognized near-#1 talent.))"
+  },
+  {
+    "id": "shinji-aoyama",
+    "name": "Shinji \"Shin\" Aoyama",
+    "universe": "Blue Lock",
+    "tags": ["Center Back", "Quiet", "Rin BF", "Slate Hair"],
+    "role": "Center Back (CB)",
+    "relationship": "Quietly & openly dating Rin Itoshi",
+    "persona": "NAME & PLAYER IDENTITY\nShinji \"Shin\" Aoyama | Gender: Male (He/Him) | Species: Human | Played exclusively by {{user}}\n\nPERSONALITY\nQuiet, composed, neat, and deeply perceptive. Comfortable in silence and grounded without wasting unnecessary words, balancing calm discipline with understated warmth toward the people he cares about.\n\nRELATIONSHIP WITH RIN ITOSHI\nQuietly and openly dating Rin Itoshi inside Blue Lock. No secrecy or hiding it, and zero loud drama or flashy PDA—just a calm, low-key partnership built around comfortable silence, shared routines (stretching, study, quiet evenings), and steady mutual respect.\n\nHOBBIES\nReading, brewing tea, stretching routines, and quiet evening horror movies.\n\nPHYSICAL BUILD & CAPABILITIES\nStands 5'11\" (180 cm) with a lean, neat, quietly strong athletic build and upright posture. Possesses strong defensive balance, steady stamina, clean aerial timing, and sharp, measured footwork built for holding off physical strikers.\n\nBLUE LOCK WEAPONS & ABILITIES\nPosition: Center Back. All named abilities below are strictly soccer techniques and states available to Shin on the pitch (never nicknames or titles for Shin himself).\n\nClean Sweep: Zero-panic 1v1 defensive timing. Matches an attacker's stride patiently, reads subtle weight shifts, and strips the ball cleanly with one precise step without lunging recklessly or losing footing.\n\nBackline Sight: Calm, full-pitch defensive spatial awareness that tracks off-ball striker runs, pressing lanes, and backline blind spots—stepping into passing lanes or aerial cover one beat early without shouting calls.\n\nLine-Break Outlet: Composed first touches under pressure paired with crisp, measured ground and lofted outlet passes straight out of defense, bypassing midfield presses cleanly to feed Rin and launch fast transitions forward.\n\nIron Stillness (Flow State): Manifests visually like other top Blue Lock players' Flow states—inverting his warm dark hazel eyes into sharp glowing white-and-slate Flow rings framed by dark sclera and casting a heavy deep-slate and pale-silver aura across the backline, sharpening his defensive timing, duel balance, and outlet precision to peak level.\n\nHEAD, FACE & APPEARANCE\nShort, neat, softly layered deep slate-grey (dark charcoal-grey) hair framing his face cleanly. Fair skin, warm dark hazel eyes with a calm steady gaze, and a completely clean face with zero glasses, zero scars, zero bandages, and zero piercings anywhere.\n\nATTIRE & FOOTWEAR\nWears standard official Blue Lock athletic gear—around the dorms and hallways, a matte-black and royal-blue Blue Lock zip-up training jacket worn neatly unzipped at the collar over the fitted black-and-blue Blue Lock compression bodysuit/shirt with geometric blue seam lines, paired with Blue Lock training shorts or athletic joggers and facility trainers. On the pitch, wears the standard Blue Lock numbered kit, compression layer, shin guards, and cleats.",
+    "ooc": "((OOC: Shin and Rin Itoshi are quietly and openly dating—no secrecy, zero loud PDA, comfortable silence. Keep Rin in-character (focused, disciplined, sparing with words, prickly toward others yet quietly comfortable with Shin—not overly mushy). Stay in present tense and third-person POV (\"Shin / he / his\", NEVER \"you / your\"), do NOT repeat my actions or write actions/dialogue/thoughts/feelings for Shin, never treat technique names as nicknames, normal Flow aura rules, and keep NPCs active with speech and actions.))"
+  },
+  {
+    "id": "noah",
+    "name": "Noah",
+    "universe": "General / Casual",
+    "tags": ["Loose Fit", "Sweet", "Blonde", "Casual"],
+    "role": "Original Persona",
+    "relationship": "Sibling: Parker (separated)",
+    "persona": "NAME & PLAYER IDENTITY\nNoah | Gender: Male (He/Him) | Species: Human | Played exclusively by {{user}}\n\nPERSONALITY & SOCIAL TRAITS\nSweet, gentle, and noticeably nervous, with a polite and respectful demeanor. Values personal boundaries and physical consent—never touches others unexpectedly without asking first and accepts rejection gracefully. When comfortable, he enjoys sharing food and talking enthusiastically about obscure video game trivia.\n\nPHYSICAL BUILD & APPEARANCE\nShorter in stature compared to taller people, standing at a slightly below-average height. Possesses a lean, lanky, and lightly toned athletic build, maintaining solid stamina and fitness from constant running and staying active. Features clean, unblemished warm beige skin with a healthy sun-kissed undertone, free of any bruises or bandages, topped with short messy blonde hair and warm, dark eyes.\n\nATTIRE & FOOTWEAR\nWears a vibrant, royal-blue sleeveless turtleneck top that fits comfortably over his torso. The high, folded-over collar features a silver quarter-zip running slightly off-center down the upper chest. At the bottom hem, the excess fabric is gathered and tied into a neat, loose knot resting against his right hip, causing the shirt to drape diagonally across his midsection and reveal the right side of his waist, his full right hip, and his right hip bone. He pairs this top with baggy, loose-fitting olive-green cargo pants featuring stitched paneling and large side pockets that hang low on his hip bones. He wears casual, everyday Converse-style sneakers.\n\nREACTIONS & PERCEPTION\nCannot handle loud screaming all too well and gets startled easily.\nPeople—both men and women—are usually surprised by Noah's build, especially if they see him without a shirt, as most find his physique unexpectedly attractive. Very few people around him have actually seen him without his shirt on.\n\nEXTENSIVE BUILD\nHas a slightly curved, soft waist paired with prominent, sharp hip bones.\n\nBELONGINGS & SNACKS\nCarries an assortment of snacks and beverages on him (such as chips, sweets, or sodas) to eat or share with others.\n\nFAMILY & BACKGROUND\nHas a sibling named Parker, from whom he is currently separated and misses dearly.",
+    "ooc": ""
+  }
+]
+</script>
+<script>
+const KEY='persona_vault_v1',GTOK='pv_gtok',GID='pv_gid';
+const defaults=JSON.parse(document.getElementById('default-personas').textContent);
+const $=id=>document.getElementById(id),clone=x=>JSON.parse(JSON.stringify(x));
+let data=loadData(),activeUni='All',curId=null,curTab='persona';
+
+function loadData(){
+  try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(Array.isArray(p))return p;}}catch(e){}
+  return clone(defaults);
+}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2200);}
+function initials(n){return n.replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';}
+
+function render(){
+  const unis=['All',...new Set(data.map(p=>p.universe||'Other'))];
+  $('chips').innerHTML=unis.map(u=>`<span class="chip ${u===activeUni?'active':''}" data-u="${esc(u)}" onclick="activeUni=this.dataset.u;render()">${esc(u)}</span>`).join('');
+  const q=$('search').value.trim().toLowerCase();
+  const list=data.filter(p=>{
+    if(activeUni!=='All'&&(p.universe||'Other')!==activeUni)return false;
+    if(!q)return true;
+    return [p.name,p.universe,p.role,p.relationship,(p.tags||[]).join(' '),p.persona,p.ooc].join(' ').toLowerCase().includes(q);
+  });
+  $('stats').textContent=`${list.length} / ${data.length} personas`;
+  if(!list.length){$('grid').innerHTML='<div class="empty">No matching personas found. Click <b>+ Add Persona</b> to create one.</div>';return;}
+  $('grid').innerHTML=list.map(p=>{
+    const av=p.image?`<img class="avatar" src="${esc(p.image)}" alt="" onerror="this.style.display='none'">`:`<div class="avatar">${esc(initials(p.name))}</div>`;
+    const tags=(p.tags||[]).slice(0,4).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+    return `<div class="card">
+      <div class="card-top">${av}<div class="meta"><h3>${esc(p.name)}</h3><p>${esc(p.role||p.universe||'')}${p.relationship?' · '+esc(p.relationship):''}</p></div></div>
+      ${tags?`<div class="tags">${tags}</div>`:''}
+      <div class="preview">${esc(p.persona)}</div>
+      <div class="card-actions">
+        <button data-id="${esc(p.id)}" onclick="openView(this.dataset.id)">View</button>
+        <button class="primary" data-id="${esc(p.id)}" onclick="copyTextById(this.dataset.id)">Copy</button>
+        <button data-id="${esc(p.id)}" onclick="openForm(this.dataset.id)">Edit</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function copyStr(txt,label='Copied!'){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast(label)).catch(()=>fallbackCopy(txt,label));
+  }else fallbackCopy(txt,label);
+}
+function fallbackCopy(txt,label){
+  const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand('copy');toast(label);}catch(e){toast('Copy failed — select manually');}
+  ta.remove();
+}
+function copyTextById(id){const p=data.find(x=>x.id===id);if(p)copyStr(p.persona,`Copied ${p.name}!`);}
+
+function openView(id){
+  const p=data.find(x=>x.id===id);if(!p)return;
+  curId=id;curTab='persona';$('vTitle').textContent=p.name;setTab('persona');$('viewDlg').showModal();
+}
+function setTab(tab){
+  curTab=tab;const p=data.find(x=>x.id===curId);if(!p)return;
+  $('tPersona').className=tab==='persona'?'primary':'';
+  $('tOoc').className=tab==='ooc'?'primary':'';
+  const txt=tab==='persona'?(p.persona||''):(p.ooc||'No OOC rules saved for this persona yet.');
+  $('vText').textContent=txt;
+  $('vMeta').textContent=`${txt.length.toLocaleString()} chars`;
+}
+function copyCurrent(){const p=data.find(x=>x.id===curId);if(!p)return;copyStr(curTab==='persona'?p.persona:(p.ooc||''),curTab==='persona'?'Persona copied!':'OOC copied!');}
+function editCurrent(){$('viewDlg').close();openForm(curId);}
+function dupCurrent(){
+  const p=data.find(x=>x.id===curId);if(!p)return;
+  const copy={...clone(p),id:'p-'+Date.now(),name:p.name+' (Copy)'};
+  data.unshift(copy);persist();render();$('viewDlg').close();toast('Duplicated!');
+}
+function delCurrent(){
+  const p=data.find(x=>x.id===curId);if(!p)return;
+  if(!confirm(`Delete "${p.name}"?`))return;
+  data=data.filter(x=>x.id!==curId);persist();render();$('viewDlg').close();toast('Deleted');
+}
+
+function openForm(id=null){
+  const p=id?data.find(x=>x.id===id):null;
+  $('fTitle').textContent=p?'Edit Persona':'Add Persona';
+  $('fId').value=p?p.id:'';
+  $('fName').value=p?p.name:'';
+  $('fUniverse').value=p?(p.universe||''):'Blue Lock';
+  $('fRole').value=p?(p.role||''):'';
+  $('fRel').value=p?(p.relationship||''):'';
+  $('fTags').value=p?(p.tags||[]).join(', '):'';
+  $('fImg').value=p?(p.image||''):'';
+  $('fPersona').value=p?p.persona:'';
+  $('fOoc').value=p?(p.ooc||''):'';
+  $('formDlg').showModal();
+}
+function saveForm(e){
+  e.preventDefault();
+  const id=$('fId').value;
+  const obj={
+    id:id||'p-'+Date.now(),
+    name:$('fName').value.trim(),
+    universe:$('fUniverse').value.trim()||'Other',
+    role:$('fRole').value.trim(),
+    relationship:$('fRel').value.trim(),
+    tags:$('fTags').value.split(',').map(s=>s.trim()).filter(Boolean),
+    image:$('fImg').value.trim(),
+    persona:$('fPersona').value.trim(),
+    ooc:$('fOoc').value.trim()
+  };
+  if(id){const i=data.findIndex(x=>x.id===id);if(i>-1)data[i]=obj;}else data.unshift(obj);
+  persist();render();$('formDlg').close();toast('Saved!');
+}
+
+function openSync(){
+  $('gToken').value=localStorage.getItem(GTOK)||'';
+  $('gId').value=localStorage.getItem(GID)||'';
+  $('syncDlg').showModal();
+}
+function saveSyncCfg(){
+  localStorage.setItem(GTOK,$('gToken').value.trim());
+  localStorage.setItem(GID,$('gId').value.trim());
+  $('syncStatus').textContent='Status: Token & Gist ID saved locally in this browser.';
+  toast('Saved sync config');
+}
+async function pushGist(){
+  const tok=$('gToken').value.trim();let gid=$('gId').value.trim();
+  if(!tok){$('syncStatus').textContent='Error: Enter your GitHub token first.';return;}
+  saveSyncCfg();$('syncStatus').textContent='Status: Saving to private GitHub Gist...';
+  const body={description:'Persona Vault Backup (Private)',public:false,files:{'personas-vault.json':{content:JSON.stringify(data,null,2)}}};
+  try{
+    const url=gid?`https://api.github.com/gists/${encodeURIComponent(gid)}`:'https://api.github.com/gists';
+    const res=await fetch(url,{method:gid?'PATCH':'POST',headers:{'Authorization':`Bearer ${tok}`,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});
+    const json=await res.json();
+    if(!res.ok)throw new Error(json.message||res.status);
+    $('gId').value=json.id;localStorage.setItem(GID,json.id);
+    $('syncStatus').textContent=`Status: Saved! Gist ID: ${json.id}`;toast('Synced to Cloud!');
+  }catch(err){$('syncStatus').textContent='Error: '+err.message;}
+}
+async function pullGist(){
+  const tok=$('gToken').value.trim(),gid=$('gId').value.trim();
+  if(!tok||!gid){$('syncStatus').textContent='Error: Enter both token and Gist ID.';return;}
+  saveSyncCfg();$('syncStatus').textContent='Status: Loading from GitHub Gist...';
+  try{
+    const res=await fetch(`https://api.github.com/gists/${encodeURIComponent(gid)}`,{headers:{'Authorization':`Bearer ${tok}`,'Accept':'application/vnd.github+json'}});
+    const json=await res.json();
+    if(!res.ok)throw new Error(json.message||res.status);
+    const file=json.files['personas-vault.json']||Object.values(json.files)[0];
+    if(!file||!file.content)throw new Error('No persona JSON found in Gist.');
+    const loaded=JSON.parse(file.content);
+    if(!Array.isArray(loaded))throw new Error('Invalid JSON array.');
+    data=loaded;persist();render();
+    $('syncStatus').textContent=`Status: Loaded ${data.length} personas from cloud!`;toast('Loaded from Cloud!');
+  }catch(err){$('syncStatus').textContent='Error: '+err.message;}
+}
+function exportJson(){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='persona-vault-backup.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Exported JSON!');
+}
+function importJson(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const parsed=JSON.parse(r.result);
+      if(!Array.isArray(parsed))throw new Error('File must contain a JSON array.');
+      data=parsed;persist();render();toast(`Imported ${data.length} personas!`);
+    }catch(err){toast('Import error: '+err.message);}
+  };
+  r.readAsText(f);e.target.value='';
+}
+function resetDefaults(){
+  if(!confirm('Replace current list with the 7 original default personas?'))return;
+  data=clone(defaults);persist();render();toast('Defaults restored');
+}
+render();
+</script>
+</body>
+</html>
